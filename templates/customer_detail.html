@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Customer Details{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-user"></i> {{ customer.name }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6">
+                    <p><strong>{{ 'فون:' if lang == 'ur' else 'Phone:' }}</strong> {{ customer.phone }}</p>
+                    <p><strong>{{ 'ای میل:' if lang == 'ur' else 'Email:' }}</strong> {{ customer.email or 'N/A' }}</p>
+                    <p><strong>{{ 'کمپنی:' if lang == 'ur' else 'Company:' }}</strong> {{ customer.company or 'N/A' }}</p>
+                </div>
+                <div class="col-6">
+                    <div class="stats-grid" style="grid-template-columns: 1fr;">
+                        <div class="stat-card danger">
+                            <div class="stat-value">Rs. {{ "{:,.2f}".format(customer.total_credit|float) }}</div>
+                            <div class="stat-label">{{ 'کل لینے' if lang == 'ur' else 'Total Credit' }}</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-value">Rs. {{ "{:,.2f}".format(customer.total_debit|float) }}</div>
+                            <div class="stat-label">{{ 'کل دینے' if lang == 'ur' else 'Total Debit' }}</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-value">Rs. {{ "{:,.2f}".format(customer.total_credit|float - customer.total_debit|float) }}</div>
+                            <div class="stat-label">{{ 'بیلنس' if lang == 'ur' else 'Balance' }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            {% if transactions %}
+            <h4 class="mt-4">{{ 'لین دین' if lang == 'ur' else 'Transactions' }}</h4>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                            <th>{{ 'قسم' if lang == 'ur' else 'Type' }}</th>
+                            <th>{{ 'رقم' if lang == 'ur' else 'Amount' }}</th>
+                            <th>{{ 'تفصیل' if lang == 'ur' else 'Description' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in transactions %}
+                        <tr>
+                            <td>{{ t.date }}</td>
+                            <td><span class="badge badge-{% if t.transaction_type == 'credit' %}danger{% else %}success{% endif %}">{{ t.transaction_type.upper() }}</span></td>
+                            <td>Rs. {{ "{:,.2f}".format(t.amount|float) }}</td>
+                            <td>{{ t.description }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            
+            {% if bills %}
+            <h4 class="mt-4">{{ 'بلز' if lang == 'ur' else 'Bills' }}</h4>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'بل نمبر' if lang == 'ur' else 'Bill No' }}</th>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                            <th>{{ 'کل' if lang == 'ur' else 'Total' }}</th>
+                            <th>{{ 'باقی' if lang == 'ur' else 'Due' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bills %}
+                        <tr>
+                            <td><a href="{{ url_for('bill_detail', bill_no=b.bill_no) }}">{{ b.bill_no }}</a></td>
+                            <td>{{ b.date }}</td>
+                            <td>Rs. {{ "{:,.2f}".format(b.total_amount|float) }}</td>
+                            <td>Rs. {{ "{:,.2f}".format(b.due_amount|float) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

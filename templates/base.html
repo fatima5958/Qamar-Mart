@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="{{ 'ur' if lang == 'ur' else 'en' }}" dir="{{ 'rtl' if lang == 'ur' else 'ltr' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}QamarMart{% endblock %} - Premium POS System</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if session.get('user') %}
+    <nav class="navbar">
+        <div class="container navbar-container">
+            <a href="{{ url_for('dashboard') }}" class="navbar-brand">
+                <i class="fas fa-store-alt"></i>
+                <span>QamarMart</span>
+            </a>
+            
+            <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <ul class="navbar-menu" id="navbarMenu">
+                <li><a href="{{ url_for('dashboard') }}" class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-home"></i> {{ 'ہوم' if lang == 'ur' else 'Home' }}
+                </a></li>
+                <li><a href="{{ url_for('bills') }}" class="{% if 'bill' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-shopping-cart"></i> {{ 'فروخت' if lang == 'ur' else 'Sell' }}
+                </a></li>
+                <li><a href="{{ url_for('products') }}" class="{% if 'product' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-box-open"></i> {{ 'انوینٹری' if lang == 'ur' else 'Inventory' }}
+                </a></li>
+                <li><a href="{{ url_for('stock_in') }}" class="{% if 'stock' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-plus-circle"></i> {{ 'شامل کریں' if lang == 'ur' else 'Add' }}
+                </a></li>
+                <li><a href="{{ url_for('profit_loss') }}" class="{% if 'profit' in request.endpoint or 'report' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i> {{ 'رپورٹس' if lang == 'ur' else 'Reports' }}
+                </a></li>
+                <li><a href="{{ url_for('customers') }}" class="{% if 'customer' in request.endpoint %}active{% endif %}">
+                    <i class="fas fa-users"></i> {{ 'کسٹمر' if lang == 'ur' else 'Customers' }}
+                </a></li>
+            </ul>
+            
+            <div class="navbar-right">
+                <div class="language-switcher">
+                    <button onclick="switchLang('ur')" class="{% if lang == 'ur' %}active{% endif %}">اردو</button>
+                    <button onclick="switchLang('en')" class="{% if lang == 'en' %}active{% endif %}">EN</button>
+                </div>
+                
+                <a href="{{ url_for('logout') }}" class="btn btn-sm" style="background: rgba(255,255,255,0.2); color: white;">
+                    <i class="fas fa-sign-out-alt"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="container" style="margin-top: 2rem;">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}times-circle{% else %}info-circle{% endif %}"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% endwith %}
+    
+    <main>{% block content %}{% endblock %}</main>
+    
+    <footer style="background: linear-gradient(135deg, #0f766e, #0d9488); color: white; text-align: center; padding: 3rem; margin-top: 5rem;">
+        <div class="container">
+            <h3 style="font-family: 'Playfair Display', serif; font-size: 2rem; margin-bottom: 1rem;">QamarMart</h3>
+            <p style="font-size: 1.1rem; opacity: 0.95;">{{ 'پریمیم منی پی او ایس اور انوینٹری مینجمنٹ سسٹم' if lang == 'ur' else 'Premium Mini POS & Inventory Management System' }}</p>
+            <p style="margin-top: 1rem;">&copy; 2026 - {{ 'تمام حقوق محفوظ' if lang == 'ur' else 'All Rights Reserved' }}</p>
+        </div>
+    </footer>
+    
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function switchLang(lang) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', lang);
+            window.location.href = url.toString();
+        }
+        
+        function toggleMobileMenu() {
+            const menu = document.getElementById('navbarMenu');
+            menu.classList.toggle('active');
+        }
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(event) {
+            const menu = document.getElementById('navbarMenu');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (menu && toggle && !menu.contains(event.target) && !toggle.contains(event.target)) {
+                menu.classList.remove('active');
+            }
+        });
+        
+        // Close mobile menu when clicking a link
+        document.querySelectorAll('.navbar-menu a').forEach(link => {
+            link.addEventListener('click', function() {
+                document.getElementById('navbarMenu').classList.remove('active');
+            });
+        });
+        
+        // Auto-hide alerts
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.querySelectorAll('.alert').forEach(alert => {
+                    alert.style.opacity = '0';
+                    alert.style.transition = 'opacity 0.3s';
+                    setTimeout(() => alert.remove(), 300);
+                });
+            }, 5000);
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

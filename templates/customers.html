@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-users"></i> {{ 'کسٹمر' if lang == 'ur' else 'Customers' }}</h2>
+            <a href="{{ url_for('add_customer_route') }}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> {{ 'نیا کسٹمر' if lang == 'ur' else 'Add Customer' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="stats-grid" style="grid-template-columns: repeat(3, 1fr); margin-bottom: 2rem;">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(customers|sum(attribute='total_credit')|float) }}</div>
+                    <div class="stat-label">{{ 'کل لینے (Credit)' if lang == 'ur' else 'Total Credit (Lenay)' }}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(customers|sum(attribute='total_debit')|float) }}</div>
+                    <div class="stat-label">{{ 'کل دینے (Debit)' if lang == 'ur' else 'Total Debit (Denay)' }}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fas fa-balance-scale"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format((customers|sum(attribute='total_credit')|float) - (customers|sum(attribute='total_debit')|float)) }}</div>
+                    <div class="stat-label">{{ 'خالص بقایا' if lang == 'ur' else 'Net Outstanding' }}</div>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'نام' if lang == 'ur' else 'Name' }}</th>
+                            <th>{{ 'فون' if lang == 'ur' else 'Phone' }}</th>
+                            <th>{{ 'ای میل' if lang == 'ur' else 'Email' }}</th>
+                            <th>{{ 'کمپنی' if lang == 'ur' else 'Company' }}</th>
+                            <th>{{ 'لینے (Credit)' if lang == 'ur' else 'Credit' }}</th>
+                            <th>{{ 'دینے (Debit)' if lang == 'ur' else 'Debit' }}</th>
+                            <th>{{ 'بیلنس' if lang == 'ur' else 'Balance' }}</th>
+                            <th>{{ 'تفصیل' if lang == 'ur' else 'Details' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in customers %}
+                        <tr>
+                            <td><strong>{{ c.name }}</strong></td>
+                            <td>{{ c.phone }}</td>
+                            <td>{{ c.email or 'N/A' }}</td>
+                            <td>{{ c.company or 'N/A' }}</td>
+                            <td class="text-danger">Rs. {{ "{:,.2f}".format(c.total_credit|float) }}</td>
+                            <td class="text-success">Rs. {{ "{:,.2f}".format(c.total_debit|float) }}</td>
+                            <td>
+                                <span class="badge {% if (c.total_credit|float - c.total_debit|float) > 0 %}badge-warning{% else %}badge-success{% endif %}">
+                                    Rs. {{ "{:,.2f}".format(c.total_credit|float - c.total_debit|float) }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('customer_detail', customer_id=c.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

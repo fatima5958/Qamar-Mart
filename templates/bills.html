@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-file-invoice"></i>
+                {{ 'بلز' if lang == 'ur' else 'Bills' }}
+            </h2>
+            <a href="{{ url_for('add_bill_route') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i>
+                {{ 'نیا بل' if lang == 'ur' else 'New Bill' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'بل نمبر' if lang == 'ur' else 'Bill No' }}</th>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                            <th>{{ 'قسم' if lang == 'ur' else 'Type' }}</th>
+                            <th>{{ 'کسٹمر' if lang == 'ur' else 'Customer' }}</th>
+                            <th>{{ 'فون' if lang == 'ur' else 'Phone' }}</th>
+                            <th>{{ 'کل رقم' if lang == 'ur' else 'Total' }}</th>
+                            <th>{{ 'باقی' if lang == 'ur' else 'Due' }}</th>
+                            <th>{{ 'تفصیل' if lang == 'ur' else 'Details' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in bills %}
+                        <tr>
+                            <td><strong>{{ bill.bill_no }}</strong></td>
+                            <td>{{ bill.date }}</td>
+                            <td>
+                                <span class="badge badge-{% if bill.bill_type == 'sell' %}success{% else %}info{% endif %}">
+                                    {{ 'فروخت' if bill.bill_type == 'sell' and lang == 'ur' else ('خرید' if bill.bill_type == 'buy' and lang == 'ur' else bill.bill_type.upper()) }}
+                                </span>
+                            </td>
+                            <td>{{ bill.customer_name or 'N/A' }}</td>
+                            <td>{{ bill.customer_phone or 'N/A' }}</td>
+                            <td>Rs. {{ "{:,.2f}".format(bill.total_amount|float) }}</td>
+                            <td>
+                                <span class="badge {% if bill.due_amount|float > 0 %}badge-warning{% else %}badge-success{% endif %}">
+                                    Rs. {{ "{:,.2f}".format(bill.due_amount|float) }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('bill_detail', bill_no=bill.bill_no) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <div class="container">
+        <h1 class="welcome-text">
+            <i class="fas fa-tachometer-alt"></i>
+            {{ 'خوش آمدید' if lang == 'ur' else 'Welcome' }}, {{ session.user }}!
+        </h1>
+        <p class="welcome-subtext">{{ 'آج کا جائزہ' if lang == 'ur' else "Today's Overview" }}</p>
+    </div>
+</div>
+
+<div class="container" style="margin-top: -50px;">
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-box"></i></div>
+            <div class="stat-value">{{ stats.total_products }}</div>
+            <div class="stat-label">{{ 'کل پروڈکٹس' if lang == 'ur' else 'Total Products' }}</div>
+        </div>
+        
+        <div class="stat-card danger">
+            <div class="stat-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="stat-value">{{ stats.low_stock_count }}</div>
+            <div class="stat-label">{{ 'کم اسٹاک' if lang == 'ur' else 'Low Stock' }}</div>
+        </div>
+        
+        <div class="stat-card success">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value">{{ stats.total_customers }}</div>
+            <div class="stat-label">{{ 'کسٹمر' if lang == 'ur' else 'Customers' }}</div>
+        </div>
+        
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+            <div class="stat-value">{{ stats.total_bills }}</div>
+            <div class="stat-label">{{ 'کل بل' if lang == 'ur' else 'Total Bills' }}</div>
+        </div>
+        
+        <div class="stat-card warning">
+            <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.total_credit) }}</div>
+            <div class="stat-label">{{ 'کل لینے' if lang == 'ur' else 'Total Credit (Lenay)' }}</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-coins"></i></div>
+            <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.total_debit) }}</div>
+            <div class="stat-label">{{ 'کل دینے' if lang == 'ur' else 'Total Debit (Denay)' }}</div>
+        </div>
+        
+        <div class="stat-card {% if stats.profit_loss.net_profit >= 0 %}success{% else %}danger{% endif %}">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.profit_loss.net_profit) }}</div>
+            <div class="stat-label">{{ 'خالص منافع' if lang == 'ur' else 'Net Profit' }}</div>
+        </div>
+        
+        <div class="stat-card info">
+            <div class="stat-icon"><i class="fas fa-warehouse"></i></div>
+            <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.total_stock_value) }}</div>
+            <div class="stat-label">{{ 'اسٹاک ویلیو' if lang == 'ur' else 'Stock Value' }}</div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-bolt"></i>
+                {{ 'فوری کارروائیاں' if lang == 'ur' else 'Quick Actions' }}
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-4">
+                    <a href="{{ url_for('add_bill_route') }}" class="btn btn-primary btn-block">
+                        <i class="fas fa-file-invoice"></i>
+                        {{ 'نیا بل' if lang == 'ur' else 'New Bill' }}
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a href="{{ url_for('add_product_route') }}" class="btn btn-success btn-block">
+                        <i class="fas fa-plus-circle"></i>
+                        {{ 'پروڈکٹ شامل کریں' if lang == 'ur' else 'Add Product' }}
+                    </a>
+                </div>
+                <div class="col-4">
+                    <a href="{{ url_for('add_customer_route') }}" class="btn btn-info btn-block">
+                        <i class="fas fa-user-plus"></i>
+                        {{ 'کسٹمر شامل کریں' if lang == 'ur' else 'Add Customer' }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Bills -->
+    {% if stats.recent_bills %}
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="fas fa-history"></i>
+                {{ 'حالیہ بل' if lang == 'ur' else 'Recent Bills' }}
+            </h3>
+            <a href="{{ url_for('bills') }}" class="btn btn-sm btn-primary">
+                {{ 'سب دیکھیں' if lang == 'ur' else 'View All' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'بل نمبر' if lang == 'ur' else 'Bill No' }}</th>
+                            <th>{{ 'قسم' if lang == 'ur' else 'Type' }}</th>
+                            <th>{{ 'کسٹمر' if lang == 'ur' else 'Customer' }}</th>
+                            <th>{{ 'رقم' if lang == 'ur' else 'Amount' }}</th>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for bill in stats.recent_bills %}
+                        <tr>
+                            <td><strong>{{ bill.bill_no }}</strong></td>
+                            <td>
+                                <span class="badge badge-{% if bill.bill_type == 'sell' %}success{% else %}info{% endif %}">
+                                    {{ 'فروخت' if bill.bill_type == 'sell' and lang == 'ur' else ('خرید' if lang == 'ur' else bill.bill_type.title()) }}
+                                </span>
+                            </td>
+                            <td>{{ bill.customer_name or 'N/A' }}</td>
+                            <td>Rs. {{ "{:,.2f}".format(bill.total_amount|float) }}</td>
+                            <td>{{ bill.date }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

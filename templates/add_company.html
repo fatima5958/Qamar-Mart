@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Add Company{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-building"></i> {{ 'نئی کمپنی' if lang == 'ur' else 'Add Company' }}</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">{{ 'کمپنی کا نام' if lang == 'ur' else 'Company Name' }}</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">{{ 'فون نمبر' if lang == 'ur' else 'Phone Number' }}</label>
+                            <input type="text" name="phone" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">{{ 'ای میل' if lang == 'ur' else 'Email' }}</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label">{{ 'رابطہ شخص' if lang == 'ur' else 'Contact Person' }}</label>
+                            <input type="text" name="contact_person" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ 'پتہ' if lang == 'ur' else 'Address' }}</label>
+                    <textarea name="address" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> {{ 'محفوظ کریں' if lang == 'ur' else 'Save' }}
+                    </button>
+                    <a href="{{ url_for('companies') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> {{ 'منسوخ' if lang == 'ur' else 'Cancel' }}
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

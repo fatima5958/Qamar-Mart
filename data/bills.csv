@@ -1,0 +1,1 @@
+bill_no,date,bill_type,customer_id,customer_name,customer_phone,total_amount,net_amount,due_amount,payment_method,description,picture_path,created_by,items_json

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-box"></i> {{ 'پروڈکٹس' if lang == 'ur' else 'Products' }}</h2>
+            <a href="{{ url_for('add_product_route') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {{ 'نیا پروڈکٹ' if lang == 'ur' else 'Add Product' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>{{ 'نام' if lang == 'ur' else 'Name' }}</th>
+                            <th>{{ 'قیمت' if lang == 'ur' else 'Price' }}</th>
+                            <th>{{ 'مقدار' if lang == 'ur' else 'Quantity' }}</th>
+                            <th>{{ 'لاگت' if lang == 'ur' else 'Cost' }}</th>
+                            <th>{{ 'زمرہ' if lang == 'ur' else 'Category' }}</th>
+                            <th>{{ 'عمل' if lang == 'ur' else 'Actions' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in products %}
+                        <tr>
+                            <td>{{ p.id }}</td>
+                            <td><strong>{{ p.name }}</strong></td>
+                            <td>Rs. {{ "{:,.2f}".format(p.price) }}</td>
+                            <td>
+                                <span class="badge {% if p.quantity <= 5 %}badge-danger{% elif p.quantity <= 10 %}badge-warning{% else %}badge-success{% endif %}">
+                                    {{ p.quantity }}
+                                </span>
+                            </td>
+                            <td>Rs. {{ "{:,.2f}".format(p.cost) }}</td>
+                            <td>{{ p.category }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_product', product_id=p.id) }}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form method="POST" action="{{ url_for('delete_product', product_id=p.id) }}" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('{{ 'کیا آپ واقعی حذف کرنا چاہتے ہیں؟' if lang == 'ur' else 'Are you sure?' }}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

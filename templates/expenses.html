@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Expenses{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-money-bill-wave"></i> {{ 'اخراجات' if lang == 'ur' else 'Expenses' }}</h2>
+            <a href="{{ url_for('add_expense_route') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {{ 'نیا خرچہ' if lang == 'ur' else 'Add Expense' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="stats-grid" style="margin-bottom: 2rem;">
+                {% for cat, total in category_totals.items() %}
+                <div class="stat-card {% if loop.index % 4 == 0 %}info{% elif loop.index % 3 == 0 %}warning{% elif loop.index % 2 == 0 %}danger{% else %}success{% endif %}">
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(total) }}</div>
+                    <div class="stat-label">{{ cat }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                            <th>{{ 'زمرہ' if lang == 'ur' else 'Category' }}</th>
+                            <th>{{ 'رقم' if lang == 'ur' else 'Amount' }}</th>
+                            <th>{{ 'ادا کیا' if lang == 'ur' else 'Paid To' }}</th>
+                            <th>{{ 'فون' if lang == 'ur' else 'Phone' }}</th>
+                            <th>{{ 'طریقہ' if lang == 'ur' else 'Method' }}</th>
+                            <th>{{ 'تفصیل' if lang == 'ur' else 'Description' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for e in expenses %}
+                        <tr>
+                            <td>{{ e.date }}</td>
+                            <td><span class="badge badge-info">{{ e.category }}</span></td>
+                            <td>Rs. {{ "{:,.2f}".format(e.amount|float) }}</td>
+                            <td>{{ e.paid_to or 'N/A' }}</td>
+                            <td>{{ e.phone_number or 'N/A' }}</td>
+                            <td>{{ e.payment_method.upper() if e.payment_method else 'CASH' }}</td>
+                            <td>{{ e.description or '' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

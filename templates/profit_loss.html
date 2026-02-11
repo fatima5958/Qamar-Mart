@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Profit & Loss{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-chart-line"></i> {{ 'منافع اور نقصان' if lang == 'ur' else 'Profit & Loss Statement' }}</h2>
+            <button onclick="window.print()" class="btn btn-secondary">
+                <i class="fas fa-print"></i> {{ 'پرنٹ' if lang == 'ur' else 'Print' }}
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="stats-grid">
+                <div class="stat-card success">
+                    <div class="stat-icon"><i class="fas fa-coins"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(pl.total_revenue) }}</div>
+                    <div class="stat-label">{{ 'کل آمدنی' if lang == 'ur' else 'Total Revenue' }}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(pl.cogs) }}</div>
+                    <div class="stat-label">{{ 'خریداری کی لاگت' if lang == 'ur' else 'Cost of Goods' }}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(pl.total_expenses) }}</div>
+                    <div class="stat-label">{{ 'کل اخراجات' if lang == 'ur' else 'Total Expenses' }}</div>
+                </div>
+                <div class="stat-card {% if pl.net_profit >= 0 %}success{% else %}danger{% endif %}">
+                    <div class="stat-icon"><i class="fas fa-chart-pie"></i></div>
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(pl.net_profit) }}</div>
+                    <div class="stat-label">{{ 'خالص منافع' if lang == 'ur' else 'Net Profit' }}</div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-6">
+                    <h4>{{ 'آمدنی کی تفصیل' if lang == 'ur' else 'Revenue Breakdown' }}</h4>
+                    <table class="table">
+                        <tr>
+                            <td>{{ 'براہ راست فروخت' if lang == 'ur' else 'Direct Sales' }}</td>
+                            <td class="text-right">Rs. {{ "{:,.2f}".format(pl.direct_sales_revenue) }}</td>
+                        </tr>
+                        <tr>
+                            <td>{{ 'بل کی فروخت' if lang == 'ur' else 'Sell Bills' }}</td>
+                            <td class="text-right">Rs. {{ "{:,.2f}".format(pl.sell_bills_revenue) }}</td>
+                        </tr>
+                        <tr style="border-top: 2px solid var(--border-color); font-weight: bold;">
+                            <td>{{ 'کل آمدنی' if lang == 'ur' else 'Total Revenue' }}</td>
+                            <td class="text-right">Rs. {{ "{:,.2f}".format(pl.total_revenue) }}</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-6">
+                    <h4>{{ 'اخراجات کی تفصیل' if lang == 'ur' else 'Expense Breakdown' }}</h4>
+                    <table class="table">
+                        {% for cat, amt in expense_categories.items() %}
+                        <tr>
+                            <td>{{ cat }}</td>
+                            <td class="text-right">Rs. {{ "{:,.2f}".format(amt) }}</td>
+                        </tr>
+                        {% endfor %}
+                        <tr style="border-top: 2px solid var(--border-color); font-weight: bold;">
+                            <td>{{ 'کل اخراجات' if lang == 'ur' else 'Total Expenses' }}</td>
+                            <td class="text-right">Rs. {{ "{:,.2f}".format(pl.total_expenses) }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-4 p-4" style="background: var(--bg-secondary); border-radius: var(--radius-lg);">
+                <h3>{{ 'حساب کتاب' if lang == 'ur' else 'Calculation' }}</h3>
+                <table class="table">
+                    <tr>
+                        <td><strong>{{ 'کل آمدنی' if lang == 'ur' else 'Total Revenue' }}</strong></td>
+                        <td class="text-right">Rs. {{ "{:,.2f}".format(pl.total_revenue) }}</td>
+                    </tr>
+                    <tr>
+                        <td>{{ 'منفی: خریداری کی لاگت' if lang == 'ur' else 'Less: Cost of Goods' }}</td>
+                        <td class="text-right">- Rs. {{ "{:,.2f}".format(pl.cogs) }}</td>
+                    </tr>
+                    <tr style="border-top: 1px solid var(--border-color);">
+                        <td><strong>{{ 'مجموعی منافع' if lang == 'ur' else 'Gross Profit' }}</strong></td>
+                        <td class="text-right">Rs. {{ "{:,.2f}".format(pl.gross_profit) }}</td>
+                    </tr>
+                    <tr>
+                        <td>{{ 'منفی: کل اخراجات' if lang == 'ur' else 'Less: Total Expenses' }}</td>
+                        <td class="text-right">- Rs. {{ "{:,.2f}".format(pl.total_expenses) }}</td>
+                    </tr>
+                    <tr style="border-top: 2px solid var(--border-color); background: {% if pl.net_profit >= 0 %}#d1fae5{% else %}#fee2e2{% endif %};">
+                        <td><strong style="font-size: 1.25rem;">{{ 'خالص منافع / نقصان' if lang == 'ur' else 'Net Profit / Loss' }}</strong></td>
+                        <td class="text-right"><strong style="font-size: 1.25rem; color: {% if pl.net_profit >= 0 %}#059669{% else %}#dc2626{% endif %};">Rs. {{ "{:,.2f}".format(pl.net_profit) }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Add Payment{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-credit-card"></i> {{ 'نئی ادائیگی' if lang == 'ur' else 'Record Payment' }}</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">{{ 'بل منتخب کریں' if lang == 'ur' else 'Select Bill' }}</label>
+                    <select name="bill_no" class="form-control" required>
+                        <option value="">-- {{ 'منتخب کریں' if lang == 'ur' else 'Select' }} --</option>
+                        {% for b in bills %}
+                        <option value="{{ b.bill_no }}">{{ b.bill_no }} - {{ b.customer_name }} (Due: Rs. {{ b.due_amount }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ 'کسٹمر' if lang == 'ur' else 'Customer' }}</label>
+                    <select name="customer_id" class="form-control">
+                        <option value="">-- {{ 'اختیاری' if lang == 'ur' else 'Optional' }} --</option>
+                        {% for c in customers %}
+                        <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ 'رقم' if lang == 'ur' else 'Amount' }}</label>
+                    <input type="number" step="0.01" name="amount" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ 'طریقہ' if lang == 'ur' else 'Payment Method' }}</label>
+                    <select name="payment_method" class="form-control">
+                        <option value="cash">{{ 'نقد' if lang == 'ur' else 'Cash' }}</option>
+                        <option value="online">{{ 'آن لائن' if lang == 'ur' else 'Online' }}</option>
+                        <option value="bank">{{ 'بینک' if lang == 'ur' else 'Bank' }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">{{ 'حوالہ نمبر' if lang == 'ur' else 'Reference Number' }}</label>
+                    <input type="text" name="reference" class="form-control">
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success btn-block">
+                        <i class="fas fa-save"></i> {{ 'ریکارڈ کریں' if lang == 'ur' else 'Record Payment' }}
+                    </button>
+                    <a href="{{ url_for('payments') }}" class="btn btn-secondary">{{ 'منسوخ' if lang == 'ur' else 'Cancel' }}</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

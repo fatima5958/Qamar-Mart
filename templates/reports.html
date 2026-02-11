@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-chart-bar"></i> {{ 'رپورٹس' if lang == 'ur' else 'Reports & Analytics' }}</h2>
+        </div>
+        <div class="card-body">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-box"></i></div>
+                    <div class="stat-value">{{ stats.total_products }}</div>
+                    <div class="stat-label">{{ 'کل پروڈکٹس' if lang == 'ur' else 'Total Products' }}</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.total_stock_value) }}</div>
+                    <div class="stat-label">{{ 'اسٹاک ویلیو' if lang == 'ur' else 'Stock Value' }}</div>
+                </div>
+                <div class="stat-card info">
+                    <div class="stat-value">{{ stats.total_customers }}</div>
+                    <div class="stat-label">{{ 'کسٹمرز' if lang == 'ur' else 'Customers' }}</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-value">Rs. {{ "{:,.0f}".format(stats.net_outstanding) }}</div>
+                    <div class="stat-label">{{ 'بقایا' if lang == 'ur' else 'Outstanding' }}</div>
+                </div>
+            </div>
+            
+            <div class="row mt-4">
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header"><h4 class="card-title"><i class="fas fa-file-invoice"></i> {{ 'بلز' if lang == 'ur' else 'Bills' }}</h4></div>
+                        <div class="card-body text-center">
+                            <h2>{{ stats.total_bills }}</h2>
+                            <a href="{{ url_for('bills') }}" class="btn btn-primary mt-2">{{ 'دیکھیں' if lang == 'ur' else 'View All' }}</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header"><h4 class="card-title"><i class="fas fa-chart-line"></i> {{ 'منافع' if lang == 'ur' else 'Profit' }}</h4></div>
+                        <div class="card-body text-center">
+                            <h2 style="color: {% if stats.profit_loss.net_profit >= 0 %}#10b981{% else %}#ef4444{% endif %};">
+                                Rs. {{ "{:,.0f}".format(stats.profit_loss.net_profit) }}
+                            </h2>
+                            <a href="{{ url_for('profit_loss') }}" class="btn btn-success mt-2">{{ 'تفصیل' if lang == 'ur' else 'Details' }}</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-4">
+                    <div class="card">
+                        <div class="card-header"><h4 class="card-title"><i class="fas fa-exclamation-triangle"></i> {{ 'کم اسٹاک' if lang == 'ur' else 'Low Stock' }}</h4></div>
+                        <div class="card-body text-center">
+                            <h2 style="color: #ef4444;">{{ stats.low_stock_count }}</h2>
+                            <a href="{{ url_for('products') }}" class="btn btn-danger mt-2">{{ 'چیک کریں' if lang == 'ur' else 'Check' }}</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

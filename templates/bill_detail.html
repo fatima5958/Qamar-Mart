@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Bill Details{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-file-invoice-dollar"></i>
+                {{ 'بل تفصیلات' if lang == 'ur' else 'Bill Details' }} - {{ bill.bill_no }}
+            </h2>
+            <button onclick="window.print()" class="btn btn-secondary">
+                <i class="fas fa-print"></i> {{ 'پرنٹ' if lang == 'ur' else 'Print' }}
+            </button>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-6">
+                    <h4>{{ 'کسٹمر کی تفصیلات' if lang == 'ur' else 'Customer Details' }}</h4>
+                    <p><strong>{{ 'نام:' if lang == 'ur' else 'Name:' }}</strong> {{ bill.customer_name }}</p>
+                    <p><strong>{{ 'فون:' if lang == 'ur' else 'Phone:' }}</strong> {{ bill.customer_phone }}</p>
+                </div>
+                <div class="col-6 text-right">
+                    <h4>{{ 'بل کی تفصیلات' if lang == 'ur' else 'Bill Info' }}</h4>
+                    <p><strong>{{ 'نمبر:' if lang == 'ur' else 'Number:' }}</strong> {{ bill.bill_no }}</p>
+                    <p><strong>{{ 'تاریخ:' if lang == 'ur' else 'Date:' }}</strong> {{ bill.date }}</p>
+                    <p><strong>{{ 'قسم:' if lang == 'ur' else 'Type:' }}</strong> 
+                        <span class="badge badge-{% if bill.bill_type == 'sell' %}success{% else %}info{% endif %}">
+                            {{ bill.bill_type.upper() }}
+                        </span>
+                    </p>
+                </div>
+            </div>
+            
+            {% if items %}
+            <h4 class="mt-4">{{ 'اشیاء' if lang == 'ur' else 'Items' }}</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{{ 'پروڈکٹ' if lang == 'ur' else 'Product' }}</th>
+                        <th>{{ 'مقدار' if lang == 'ur' else 'Quantity' }}</th>
+                        <th>{{ 'قیمت' if lang == 'ur' else 'Price' }}</th>
+                        <th>{{ 'کل' if lang == 'ur' else 'Total' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>Rs. {{ "{:,.2f}".format(item.price|float) }}</td>
+                        <td>Rs. {{ "{:,.2f}".format(item.total|float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+            
+            <div class="row mt-4">
+                <div class="col-6">
+                    {% if bill.description %}
+                    <p><strong>{{ 'تفصیل:' if lang == 'ur' else 'Description:' }}</strong> {{ bill.description }}</p>
+                    {% endif %}
+                    {% if bill.picture_path %}
+                    <p><strong>{{ 'تصویر:' if lang == 'ur' else 'Picture:' }}</strong> 
+                        <a href="{{ url_for('uploaded_file', filename=bill.picture_path) }}" target="_blank">View</a>
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="col-6 text-right">
+                    <h4>{{ 'خلاصہ' if lang == 'ur' else 'Summary' }}</h4>
+                    <p><strong>{{ 'کل رقم:' if lang == 'ur' else 'Total Amount:' }}</strong> Rs. {{ "{:,.2f}".format(bill.total_amount|float) }}</p>
+                    <p><strong>{{ 'ادا شدہ:' if lang == 'ur' else 'Net Paid:' }}</strong> Rs. {{ "{:,.2f}".format(bill.net_amount|float) }}</p>
+                    <p class="{% if bill.due_amount|float > 0 %}text-danger{% endif %}">
+                        <strong>{{ 'باقی:' if lang == 'ur' else 'Due Amount:' }}</strong> 
+                        Rs. {{ "{:,.2f}".format(bill.due_amount|float) }}
+                    </p>
+                    <p><strong>{{ 'طریقہ:' if lang == 'ur' else 'Method:' }}</strong> {{ bill.payment_method.upper() }}</p>
+                </div>
+            </div>
+            
+            {% if payments %}
+            <h4 class="mt-4">{{ 'ادائیگیاں' if lang == 'ur' else 'Payments' }}</h4>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                        <th>{{ 'رقم' if lang == 'ur' else 'Amount' }}</th>
+                        <th>{{ 'طریقہ' if lang == 'ur' else 'Method' }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in payments %}
+                    <tr>
+                        <td>{{ p.date }}</td>
+                        <td>Rs. {{ "{:,.2f}".format(p.amount|float) }}</td>
+                        <td>{{ p.payment_method.upper() }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Add Expense{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card" style="max-width: 800px; margin: 0 auto;">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-money-bill-wave"></i> {{ 'نیا خرچہ' if lang == 'ur' else 'Add Expense' }}</h2>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-tag"></i> {{ 'زمرہ' if lang == 'ur' else 'Category' }}</label>
+                            <select name="category" class="form-control" required>
+                                <option value="Rent">{{ 'کرایہ' if lang == 'ur' else 'Rent' }}</option>
+                                <option value="Utilities">{{ 'بجلی/گیس' if lang == 'ur' else 'Utilities' }}</option>
+                                <option value="Phone">{{ 'فون بل' if lang == 'ur' else 'Phone Bill' }}</option>
+                                <option value="Salary">{{ 'تنخواہ' if lang == 'ur' else 'Salary' }}</option>
+                                <option value="Transport">{{ 'ٹرانسپورٹ' if lang == 'ur' else 'Transport' }}</option>
+                                <option value="Supplies">{{ 'سامان' if lang == 'ur' else 'Supplies' }}</option>
+                                <option value="Other">{{ 'دیگر' if lang == 'ur' else 'Other' }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-dollar-sign"></i> {{ 'رقم' if lang == 'ur' else 'Amount' }}</label>
+                            <input type="number" step="0.01" name="amount" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-user"></i> {{ 'ادا کیا' if lang == 'ur' else 'Paid To' }}</label>
+                            <input type="text" name="paid_to" class="form-control">
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-phone"></i> {{ 'فون نمبر' if lang == 'ur' else 'Phone Number' }}</label>
+                            <input type="text" name="phone_number" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-credit-card"></i> {{ 'طریقہ' if lang == 'ur' else 'Payment Method' }}</label>
+                    <select name="payment_method" class="form-control">
+                        <option value="cash">{{ 'نقد' if lang == 'ur' else 'Cash' }}</option>
+                        <option value="bank">{{ 'بینک' if lang == 'ur' else 'Bank' }}</option>
+                        <option value="online">{{ 'آن لائن' if lang == 'ur' else 'Online' }}</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><i class="fas fa-comment"></i> {{ 'تفصیل' if lang == 'ur' else 'Description' }}</label>
+                    <textarea name="description" class="form-control" rows="2"></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-save"></i> {{ 'محفوظ کریں' if lang == 'ur' else 'Save' }}
+                    </button>
+                    <a href="{{ url_for('expenses') }}" class="btn btn-secondary">
+                        <i class="fas fa-times"></i> {{ 'منسوخ' if lang == 'ur' else 'Cancel' }}
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}Add Bill{% endblock %}
+
+{% block extra_css %}
+<style>
+    .item-row {
+        background: var(--bg-secondary);
+        padding: 1rem;
+        border-radius: var(--radius-md);
+        margin-bottom: 0.75rem;
+    }
+    .bill-summary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--radius-xl);
+        position: sticky;
+        top: 100px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">
+                <i class="fas fa-file-invoice-dollar"></i>
+                {{ 'نیا بل' if lang == 'ur' else 'Create New Bill' }}
+            </h2>
+        </div>
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data" id="billForm">
+                <div class="row">
+                    <div class="col-8">
+                        <!-- Bill Type -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                {{ 'بل کی قسم' if lang == 'ur' else 'Bill Type' }}
+                            </label>
+                            <select name="bill_type" class="form-control" id="billType" required>
+                                <option value="sell">{{ 'فروخت - Sell Bill' if lang == 'ur' else 'Sell Bill' }}</option>
+                                <option value="buy">{{ 'خرید - Buy Bill' if lang == 'ur' else 'Buy Bill' }}</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Customer Selection -->
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user"></i>
+                                        {{ 'کسٹمر' if lang == 'ur' else 'Customer' }}
+                                    </label>
+                                    <select name="customer_id" class="form-control" id="customerSelect">
+                                        <option value="">-- {{ 'کسٹمر منتخب کریں' if lang == 'ur' else 'Select Customer' }} --</option>
+                                        {% for c in customers %}
+                                        <option value="{{ c.id }}" data-name="{{ c.name }}" data-phone="{{ c.phone }}">
+                                            {{ c.name }} - {{ c.phone }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group">
+                                    <label class="form-label">{{ 'نام' if lang == 'ur' else 'Name' }}</label>
+                                    <input type="text" name="customer_name" id="customerName" class="form-control">
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="form-group">
+                                    <label class="form-label">{{ 'فون' if lang == 'ur' else 'Phone' }}</label>
+                                    <input type="text" name="customer_phone" id="customerPhone" class="form-control">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Items Section -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-list"></i>
+                                {{ 'اشیاء' if lang == 'ur' else 'Items' }}
+                            </label>
+                            <div id="itemsContainer"></div>
+                            <button type="button" class="btn btn-secondary btn-sm mt-2" onclick="addItem()">
+                                <i class="fas fa-plus"></i> {{ 'شے شامل کریں' if lang == 'ur' else 'Add Item' }}
+                            </button>
+                        </div>
+                        
+                        <!-- Payment Method -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-credit-card"></i>
+                                {{ 'ادائیگی کا طریقہ' if lang == 'ur' else 'Payment Method' }}
+                            </label>
+                            <select name="payment_method" class="form-control">
+                                <option value="cash">{{ 'نقد - Cash' if lang == 'ur' else 'Cash' }}</option>
+                                <option value="online">{{ 'آن لائن - Online' if lang == 'ur' else 'Online' }}</option>
+                                <option value="bank">{{ 'بینک ٹرانسفر - Bank' if lang == 'ur' else 'Bank Transfer' }}</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Description -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-comment"></i>
+                                {{ 'تفصیل' if lang == 'ur' else 'Description' }}
+                            </label>
+                            <textarea name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                        
+                        <!-- Bill Picture -->
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-camera"></i>
+                                {{ 'بل کی تصویر' if lang == 'ur' else 'Bill Picture' }}
+                            </label>
+                            <input type="file" name="bill_picture" class="form-control form-control-file" accept="image/*,.pdf">
+                        </div>
+                    </div>
+                    
+                    <div class="col-4">
+                        <!-- Bill Summary -->
+                        <div class="bill-summary">
+                            <h3 style="margin-bottom: 1rem;">
+                                <i class="fas fa-receipt"></i>
+                                {{ 'بل کا خلاصہ' if lang == 'ur' else 'Bill Summary' }}
+                            </h3>
+                            
+                            <div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(255,255,255,0.3);">
+                                <div class="d-flex justify-between mb-2">
+                                    <span>{{ 'کل رقم:' if lang == 'ur' else 'Total Amount:' }}</span>
+                                    <strong id="totalAmount">Rs. 0.00</strong>
+                                </div>
+                                <div class="d-flex justify-between mb-2">
+                                    <span>{{ 'ادا شدہ:' if lang == 'ur' else 'Net Paid:' }}</span>
+                                    <strong id="netAmount">Rs. 0.00</strong>
+                                </div>
+                                <div class="d-flex justify-between">
+                                    <span>{{ 'باقی:' if lang == 'ur' else 'Due Amount:' }}</span>
+                                    <strong id="dueAmount">Rs. 0.00</strong>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label style="color: white; font-weight: 600;">{{ 'ادا شدہ رقم' if lang == 'ur' else 'Amount Paid' }}</label>
+                                <input type="number" step="0.01" id="netAmountInput" class="form-control" value="0" onchange="calculateDue()">
+                            </div>
+                            
+                            <button type="submit" class="btn btn-block btn-lg" style="background: white; color: #667eea; font-weight: 700;">
+                                <i class="fas fa-save"></i>
+                                {{ 'بل محفوظ کریں' if lang == 'ur' else 'Save Bill' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hidden Fields -->
+                <input type="hidden" name="total_amount" id="totalAmountField">
+                <input type="hidden" name="net_amount" id="netAmountField">
+                <input type="hidden" name="due_amount" id="dueAmountField">
+                <input type="hidden" name="items_json" id="itemsJson">
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let itemCount = 0;
+const products = {{ products|tojson }};
+
+function addItem() {
+    itemCount++;
+    const html = `
+        <div class="item-row" id="item${itemCount}">
+            <div class="row align-center">
+                <div class="col-4">
+                    <select class="form-control" onchange="selectProduct(${itemCount})" id="product${itemCount}">
+                        <option value="">-- Select Product --</option>
+                        ${products.map(p => `<option value="${p.id}" data-price="${p.price}" data-name="${p.name}">${p.name} (Rs. ${p.price})</option>`).join('')}
+                    </select>
+                </div>
+                <div class="col-2">
+                    <input type="number" class="form-control" placeholder="Qty" id="qty${itemCount}" onchange="calculateItem(${itemCount})" min="1" value="1">
+                </div>
+                <div class="col-2">
+                    <input type="number" step="0.01" class="form-control" placeholder="Price" id="price${itemCount}" onchange="calculateItem(${itemCount})" value="0">
+                </div>
+                <div class="col-3">
+                    <input type="text" class="form-control" placeholder="Total" id="total${itemCount}" readonly>
+                </div>
+                <div class="col-1">
+                    <button type="button" class="btn btn-sm btn-danger" onclick="removeItem(${itemCount})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    document.getElementById('itemsContainer').insertAdjacentHTML('beforeend', html);
+}
+
+function selectProduct(id) {
+    const select = document.getElementById('product' + id);
+    const option = select.options[select.selectedIndex];
+    if (option.value) {
+        document.getElementById('price' + id).value = option.dataset.price;
+        calculateItem(id);
+    }
+}
+
+function calculateItem(id) {
+    const qty = parseFloat(document.getElementById('qty' + id).value) || 0;
+    const price = parseFloat(document.getElementById('price' + id).value) || 0;
+    const total = qty * price;
+    document.getElementById('total' + id).value = 'Rs. ' + total.toFixed(2);
+    calculateTotal();
+}
+
+function removeItem(id) {
+    document.getElementById('item' + id).remove();
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let total = 0;
+    for (let i = 1; i <= itemCount; i++) {
+        const totalField = document.getElementById('total' + i);
+        if (totalField) {
+            const value = parseFloat(totalField.value.replace('Rs. ', '')) || 0;
+            total += value;
+        }
+    }
+    document.getElementById('totalAmount').textContent = 'Rs. ' + total.toFixed(2);
+    document.getElementById('totalAmountField').value = total.toFixed(2);
+    calculateDue();
+    
+    // Build items JSON
+    const items = [];
+    for (let i = 1; i <= itemCount; i++) {
+        const productSelect = document.getElementById('product' + i);
+        if (productSelect && productSelect.value) {
+            items.push({
+                product_id: productSelect.value,
+                product_name: productSelect.options[productSelect.selectedIndex].dataset.name,
+                quantity: document.getElementById('qty' + i).value,
+                price: document.getElementById('price' + i).value,
+                total: parseFloat(document.getElementById('total' + i).value.replace('Rs. ', ''))
+            });
+        }
+    }
+    document.getElementById('itemsJson').value = JSON.stringify(items);
+}
+
+function calculateDue() {
+    const total = parseFloat(document.getElementById('totalAmountField').value) || 0;
+    const netPaid = parseFloat(document.getElementById('netAmountInput').value) || 0;
+    const due = total - netPaid;
+    
+    document.getElementById('netAmount').textContent = 'Rs. ' + netPaid.toFixed(2);
+    document.getElementById('dueAmount').textContent = 'Rs. ' + due.toFixed(2);
+    
+    document.getElementById('netAmountField').value = netPaid.toFixed(2);
+    document.getElementById('dueAmountField').value = due.toFixed(2);
+}
+
+document.getElementById('customerSelect').addEventListener('change', function() {
+    const option = this.options[this.selectedIndex];
+    if (option.value) {
+        document.getElementById('customerName').value = option.dataset.name;
+        document.getElementById('customerPhone').value = option.dataset.phone;
+    }
+});
+
+// Auto-add first item
+addItem();
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+<div class="container" style="margin-top: 2rem; margin-bottom: 2rem;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-credit-card"></i> {{ 'ادائیگیاں' if lang == 'ur' else 'Payments' }}</h2>
+            <a href="{{ url_for('add_payment_route') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> {{ 'نئی ادائیگی' if lang == 'ur' else 'Add Payment' }}
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-container">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>{{ 'تاریخ' if lang == 'ur' else 'Date' }}</th>
+                            <th>{{ 'بل نمبر' if lang == 'ur' else 'Bill No' }}</th>
+                            <th>{{ 'رقم' if lang == 'ur' else 'Amount' }}</th>
+                            <th>{{ 'طریقہ' if lang == 'ur' else 'Method' }}</th>
+                            <th>{{ 'حوالہ' if lang == 'ur' else 'Reference' }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in payments %}
+                        <tr>
+                            <td>{{ p.date }}</td>
+                            <td><strong>{{ p.bill_no }}</strong></td>
+                            <td>Rs. {{ "{:,.2f}".format(p.amount|float) }}</td>
+                            <td><span class="badge badge-success">{{ p.payment_method.upper() }}</span></td>
+                            <td>{{ p.reference or 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
